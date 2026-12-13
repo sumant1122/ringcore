@@ -1,5 +1,6 @@
 # RingCore: Asynchronous Rust, Unmasked.
 
+[![CI](https://github.com/sumant1122/ringcore/actions/workflows/ci.yml/badge.svg)](https://github.com/sumant1122/ringcore/actions/workflows/ci.yml)
 [![Crates.io](https://img.shields.io/crates/v/ringcore.svg)](https://crates.io/crates/ringcore)
 [![Documentation](https://docs.rs/ringcore/badge.svg)](https://docs.rs/ringcore)
 
