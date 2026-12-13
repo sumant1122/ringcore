@@ -85,8 +85,13 @@ pub fn run() {
     loop {
         let mut progress = false;
 
-        // 1. Poll ready tasks
-        while let Some(task) = TASKS.with(|t| t.borrow_mut().pop_front()) {
+        // 1. Poll the current batch of ready tasks so self-waking tasks
+        //    (e.g., `Op::poll` when the SQ ring is full) cannot starve submission or CQ polling.
+        let ready_count = TASKS.with(|t| t.borrow().len());
+        for _ in 0..ready_count {
+            let Some(task) = TASKS.with(|t| t.borrow_mut().pop_front()) else {
+                break;
+            };
             let waker = task.waker();
             let mut cx = Context::from_waker(&waker);
             let mut future = task.future.borrow_mut();

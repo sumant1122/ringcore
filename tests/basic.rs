@@ -30,3 +30,34 @@ fn test_spawn_multiple() {
     });
     run();
 }
+
+#[test]
+fn test_sq_ring_overflow_does_not_livelock() {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    const SQ_ENTRIES: u32 = 256;
+    const NUM_OPS: usize = 257;
+
+    ringcore::init(SQ_ENTRIES, 0).expect("failed to initialize ring");
+    let completed = Rc::new(Cell::new(0usize));
+
+    for _ in 0..NUM_OPS {
+        let completed = completed.clone();
+        spawn(async move {
+            let mut ts = __kernel_timespec {
+                tv_sec: 0,
+                tv_nsec: 50_000_000, // 50ms
+            };
+            match op::timeout(&mut ts).await {
+                Err(e) if e.raw_os_error() == Some(libc::ETIME) => {
+                    completed.set(completed.get() + 1);
+                }
+                other => panic!("unexpected timeout result: {:?}", other),
+            }
+        });
+    }
+
+    run();
+    assert_eq!(completed.get(), NUM_OPS);
+}
