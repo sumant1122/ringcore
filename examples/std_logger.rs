@@ -17,7 +17,9 @@ fn main() -> std::io::Result<()> {
             IoSlice::new(line2.as_bytes()),
             IoSlice::new(line3.as_bytes()),
         ];
-        writer.get_ref().write_vectored(&slices)?;
+        let expected: usize = slices.iter().map(|s| s.len()).sum();
+        let written = writer.get_ref().write_vectored(&slices)?;
+        assert_eq!(written, expected, "short vectored write");
     }
     
     println!("Standard logger: 1000 batches in {:?}", start.elapsed());
